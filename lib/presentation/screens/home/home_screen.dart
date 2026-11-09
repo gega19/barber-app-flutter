@@ -46,8 +46,7 @@ class _HomeScreenState extends State<HomeScreen>
     context.read<WorkplaceCubit>().loadWorkplaces(reset: true);
 
     final authState = context.read<AuthCubit>().state;
-    if (authState is AuthAuthenticated ||
-        authState is AuthProfileUpdateError) {
+    if (authState is AuthAuthenticated || authState is AuthProfileUpdateError) {
       context.read<AppointmentCubit>().loadAppointments();
     }
     _requestNotificationPermission();
@@ -61,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Assuming there is a global route observer or we can inject one.
-    // If not, we can use an alternative approach. For now, let's use the standard one if available, 
+    // If not, we can use an alternative approach. For now, let's use the standard one if available,
     // but the easiest robust way is just listening to auth or app lifecycle.
     // However, since we use go_router, let's just make sure AppointmentCubit is reloaded when Auth Changes or we can use the Cubit's stream.
   }
@@ -177,30 +176,22 @@ class _HomeScreenState extends State<HomeScreen>
           return const SizedBox.shrink();
         },
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1A1A1A), Color(0xFF0F0F0F)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Header
-              HomeHeader(
+      body: SafeArea(
+        child: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            SliverToBoxAdapter(
+              child: HomeHeader(
                 searchController: _searchController,
                 onSearchChanged: _onSearchChanged,
               ),
-              // Tabs
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
                     HomeTabs(tabController: _tabController),
-                    const SizedBox(height: 12),
-                    // Filter Button
+                    const SizedBox(height: 8),
                     HomeFiltersRow(
                       tabIndex: _tabController.index,
                       searchQuery: _searchQuery,
@@ -213,18 +204,13 @@ class _HomeScreenState extends State<HomeScreen>
                   ],
                 ),
               ),
-              // Content
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    // Barberos Tab
-                    BarbersTabContent(applyFilters: _applyBarberFilters),
-                    // Barberías Tab
-                    WorkplacesTabContent(applyFilters: _applyWorkplaceFilters),
-                  ],
-                ),
-              ),
+            ),
+          ],
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              BarbersTabContent(applyFilters: _applyBarberFilters),
+              WorkplacesTabContent(applyFilters: _applyWorkplaceFilters),
             ],
           ),
         ),

@@ -41,7 +41,7 @@ class HomeFiltersRow extends StatelessWidget {
                       final filtered = applyBarberFilters(state.barbers);
                       final count = state.totalCount ?? filtered.length;
                       return Text(
-                        '$count barberos encontrados',
+                        '$count profesionales',
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -57,7 +57,7 @@ class HomeFiltersRow extends StatelessWidget {
                       final filtered = applyWorkplaceFilters(state.workplaces);
                       final count = state.totalCount ?? filtered.length;
                       return Text(
-                        '$count barberías encontradas',
+                        '$count barberías',
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -69,21 +69,24 @@ class HomeFiltersRow extends StatelessWidget {
                 ),
         ),
         IconButton(
-          icon: const Icon(Icons.favorite_border, color: AppColors.primaryGold),
+          icon: const Icon(
+            Icons.favorite_border,
+            color: AppColors.textSecondary,
+          ),
           onPressed: () {
             context.push('/favorites');
           },
           tooltip: 'Mis Favoritos',
         ),
         IconButton(
-          icon: const Icon(Icons.emoji_events, color: AppColors.primaryGold),
+          icon: const Icon(Icons.emoji_events, color: AppColors.textSecondary),
           onPressed: () {
             context.push('/competition');
           },
           tooltip: 'Ranking',
         ),
         IconButton(
-          icon: const Icon(Icons.tune, color: AppColors.primaryGold),
+          icon: const Icon(Icons.tune, color: AppColors.textSecondary),
           onPressed: onFiltersPressed,
           tooltip: 'Filtros',
         ),

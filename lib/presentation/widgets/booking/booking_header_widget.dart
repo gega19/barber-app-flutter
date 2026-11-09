@@ -13,10 +13,10 @@ class BookingHeaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(12, 12, 20, 12),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: AppColors.borderGold, width: 1),
+          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
         ),
       ),
       child: Row(
@@ -27,7 +27,7 @@ class BookingHeaderWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.backgroundCardDark,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.borderGold),
+                border: Border.all(color: AppColors.borderSubtle),
               ),
               child: const Icon(
                 Icons.arrow_back,
@@ -45,11 +45,12 @@ class BookingHeaderWidget extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           AppAvatar(
+            useGeneratedFallback: false,
             imageUrl: barber.image,
             name: barber.name,
             avatarSeed: barber.avatarSeed,
             size: 48,
-            borderColor: AppColors.primaryGold,
+            borderColor: AppColors.borderSubtle,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -58,6 +59,8 @@ class BookingHeaderWidget extends StatelessWidget {
               children: [
                 Text(
                   barber.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 18,
@@ -73,7 +76,9 @@ class BookingHeaderWidget extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      barber.rating.toStringAsFixed(1),
+                      barber.reviews > 0
+                          ? '${barber.rating.toStringAsFixed(1)} · ${barber.reviews} reseñas'
+                          : 'Sin reseñas todavía',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,

@@ -171,8 +171,9 @@ GoRouter createAppRouter() {
       final isOnboarding = state.matchedLocation == '/onboarding';
       final isLoggingIn = state.matchedLocation == '/login';
       final isForgotPassword = state.matchedLocation == '/forgot-password';
-      
-      final isAuthenticated = authState is AuthAuthenticated || authState is AuthProfileUpdateError;
+
+      final isAuthenticated =
+          authState is AuthAuthenticated || authState is AuthProfileUpdateError;
       final isLoading = authState is AuthLoading;
 
       // Verificar si el onboarding ya se completó
@@ -182,14 +183,18 @@ GoRouter createAppRouter() {
       final hasReturnParam = state.uri.queryParameters.containsKey('return');
 
       final isRequirePasswordChange = authState is AuthRequiresPasswordChange;
-      final isForceChangeScreen = state.matchedLocation == '/force-change-password';
+      final isForceChangeScreen =
+          state.matchedLocation == '/force-change-password';
 
       if (isRequirePasswordChange && !isForceChangeScreen) {
         return '/force-change-password';
       }
 
       // Si no ha completado el onboarding y no está en la pantalla de onboarding, redirigir
-      if (!onboardingCompleted && !isOnboarding && !isLoading && !isRequirePasswordChange) {
+      if (!onboardingCompleted &&
+          !isOnboarding &&
+          !isLoading &&
+          !isRequirePasswordChange) {
         return '/onboarding';
       }
 
@@ -200,22 +205,25 @@ GoRouter createAppRouter() {
         return '/home';
       }
 
-      if (isAuthenticated && (isLoggingIn || isForceChangeScreen || state.matchedLocation == '/reset-password-otp')) {
+      if (isAuthenticated &&
+          (isLoggingIn ||
+              isForceChangeScreen ||
+              state.matchedLocation == '/reset-password-otp')) {
         return '/home';
       }
-      
+
       final isResetOtpScreen = state.matchedLocation == '/reset-password-otp';
-      
+
       // Permitir acceso de invitado a rutas públicas (MainScreen y subrutas)
       // Solo forzamos el login si intenta ir a rutas estrictamente protegidas
       // Las rutas protegidas (citas, perfil) se manejarán a nivel UI en MainScreen
-      
+
       // Si el usuario intentó ir explícitamente a /login o /forgot-password u /onboarding, lo permitimos
       if (isLoggingIn || isForgotPassword || isResetOtpScreen || isOnboarding) {
         return null;
       }
-      
-      // Si estamos en cualquier otra ruta y no estamos autenticados, simplemente permitimos 
+
+      // Si estamos en cualquier otra ruta y no estamos autenticados, simplemente permitimos
       // navegar. El estado "AuthInitial" o "AuthUnauthenticated" representará a un Invitado.
       return null;
     },
@@ -342,10 +350,7 @@ GoRouter createAppRouter() {
           child: const ForceChangePasswordScreen(),
         ),
       ),
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const MainScreen(),
-      ),
+      GoRoute(path: '/home', builder: (context, state) => const MainScreen()),
       GoRoute(
         path: '/barber/:id',
         builder: (context, state) {
@@ -387,6 +392,7 @@ GoRouter createAppRouter() {
             ],
             child: BookingScreen(
               barberId: barberId,
+              initialServiceId: state.uri.queryParameters['serviceId'],
               barber: state.extra is BarberEntity
                   ? state.extra as BarberEntity
                   : null,

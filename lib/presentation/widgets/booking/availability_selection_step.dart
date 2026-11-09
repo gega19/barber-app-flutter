@@ -17,6 +17,8 @@ class AvailabilitySelectionStep extends StatelessWidget {
   final String? selectedTime;
   final List<String> availableSlots;
   final bool loadingSlots;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
   final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<String> onTimeSelected;
 
@@ -26,6 +28,8 @@ class AvailabilitySelectionStep extends StatelessWidget {
     required this.selectedTime,
     required this.availableSlots,
     required this.loadingSlots,
+    this.errorMessage,
+    this.onRetry,
     required this.onDateSelected,
     required this.onTimeSelected,
   });
@@ -132,6 +136,19 @@ class AvailabilitySelectionStep extends StatelessWidget {
             itemBuilder: (context, index) {
               return const TimeSlotSkeleton();
             },
+          )
+        else if (errorMessage != null)
+          Column(
+            children: [
+              Text(
+                errorMessage!,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              TextButton(
+                onPressed: onRetry,
+                child: const Text('Reintentar horarios'),
+              ),
+            ],
           )
         else if (availableSlots.isEmpty)
           Center(

@@ -163,3 +163,11 @@ El backend está en la carpeta `backend/`. Ver [backend/README.md](backend/READM
 ## 👨‍💻 Autor
 
 Desarrollado siguiendo las mejores prácticas de Flutter y Clean Architecture.
+
+## Diseño de la segunda fase
+
+Inicio, tarjetas, perfil y reserva usan superficies neutras y el dorado para las acciones principales. La fuente Inter se incluye en `assets/fonts/` con su licencia OFL, para mantener el diseño sin descargar tipografías al iniciar.
+
+La API aporta `coverImage` (última foto del portafolio) y `startingPrice` (servicio de menor precio o precio base). Cuando faltan datos, las tarjetas muestran un estado neutro. Elegir un servicio desde el perfil abre la reserva con `?serviceId=...` y lo valida contra los servicios actuales.
+
+`flutter test` comprueba modelos, reservas y adaptación del diseño a pantallas pequeñas y texto ampliado. Los renders de componentes con datos de ejemplo están en `test/goldens/`; no son capturas de cuentas reales.

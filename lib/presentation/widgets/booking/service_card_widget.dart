@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../data/models/service_model.dart';
-import '../../../data/models/promotion_model.dart';
 import '../../../core/utils/booking_utils.dart';
 import '../../../core/utils/price_display.dart';
-import '../common/app_card.dart';
+import '../../../data/models/service_model.dart';
+import '../../../data/models/promotion_model.dart';
 
-/// Widget para mostrar una tarjeta de servicio individual
 class ServiceCardWidget extends StatelessWidget {
   final ServiceModel service;
   final bool isSelected;
   final PromotionModel? activePromotion;
   final String? currencySymbol;
   final VoidCallback onTap;
-
   const ServiceCardWidget({
     super.key,
     required this.service,
@@ -25,107 +22,111 @@ class ServiceCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final priceBreakdown = BookingUtils.calculatePriceBreakdown(
+    final price = BookingUtils.calculatePriceBreakdown(
       service: service,
       barberPrice: service.price,
       promotion: activePromotion,
     );
-    final finalPrice = priceBreakdown['totalPrice']!;
-    final hasDiscount = priceBreakdown['discountAmount']! > 0;
-
-    return RepaintBoundary(
+    return Semantics(
+      selected: isSelected,
+      button: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: AppCard(
-            padding: const EdgeInsets.all(16),
-            child: Container(
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.primaryGold.withValues(alpha: 0.1)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isSelected
-                      ? AppColors.primaryGold
-                      : AppColors.borderGold,
-                  width: isSelected ? 2 : 1,
-                ),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Row(
+        child: Material(
+          color: isSelected
+              ? AppColors.surfaceRaised
+              : AppColors.backgroundCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(
+              color: isSelected
+                  ? AppColors.primaryGold
+                  : AppColors.borderSubtle,
+              width: isSelected ? 1.5 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primaryGold
-                          : AppColors.backgroundCardDark,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.cut,
-                      color: isSelected
-                          ? AppColors.textDark
-                          : AppColors.primaryGold,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
                           service.name,
-                          style: TextStyle(
-                            color: isSelected
-                                ? AppColors.primaryGold
-                                : AppColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
                           ),
                         ),
-                        if (service.description != null &&
-                            service.description!.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            service.description!,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        isSelected
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: isSelected
+                            ? AppColors.primaryGold
+                            : AppColors.textSecondary,
+                        size: 24,
+                      ),
+                    ],
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  if (service.description?.isNotEmpty == true) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      service.description!,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (hasDiscount)
+                      Text(
+                        PriceDisplay.format(
+                          price['totalPrice']!,
+                          currencySymbol: currencySymbol,
+                        ),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -.4,
+                        ),
+                      ),
+                      if (price['discountAmount']! > 0)
                         Text(
-                          PriceDisplay.format(service.price, currencySymbol: currencySymbol),
-                          style: TextStyle(
+                          PriceDisplay.format(
+                            service.price,
+                            currencySymbol: currencySymbol,
+                          ),
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 14,
                             decoration: TextDecoration.lineThrough,
                           ),
                         ),
-                      Text(
-                        PriceDisplay.format(finalPrice, currencySymbol: currencySymbol),
-                        style: TextStyle(
-                          color: isSelected
-                              ? AppColors.primaryGold
-                              : AppColors.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      if (isSelected)
+                        const Text(
+                          'Seleccionado',
+                          style: TextStyle(
+                            color: AppColors.primaryGold,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],

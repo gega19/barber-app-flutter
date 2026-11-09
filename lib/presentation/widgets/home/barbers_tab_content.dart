@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../cubit/barber/barber_cubit.dart';
+import '../../cubit/auth/auth_cubit.dart';
+import '../auth/guest_login_prompt.dart';
 import '../common/loading_widget.dart';
 import '../common/error_widget.dart';
 import '../common/empty_state_widget.dart';
@@ -66,6 +68,17 @@ class BarbersTabContent extends StatelessWidget {
             itemBuilder: (context, barber, index) {
               return BarberCardWidget(
                 barber: barber,
+                onBook: () {
+                  if (context.read<AuthCubit>().state is! AuthAuthenticated) {
+                    GuestLoginPrompt.show(
+                      context,
+                      message:
+                          'Inicia sesión para reservar con este profesional.',
+                    );
+                    return;
+                  }
+                  context.push('/booking/${barber.id}', extra: barber);
+                },
                 onTap: () {
                   context.push('/barber/${barber.id}');
                 },

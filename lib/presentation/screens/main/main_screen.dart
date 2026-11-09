@@ -109,7 +109,7 @@ class _MainScreenState extends State<MainScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.backgroundCard,
                     border: Border(
-                      top: BorderSide(color: AppColors.primaryGold, width: 2),
+                      top: BorderSide(color: AppColors.borderSubtle, width: 1),
                     ),
                   ),
                   child: SafeArea(

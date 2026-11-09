@@ -1031,8 +1031,13 @@ class _MonthlySummaryCard extends StatelessWidget {
               _divider(),
               _statBox('Ticket prom.', '\$${m.avgTicket.toStringAsFixed(2)}'),
               _divider(),
-              _statBox('Ocupación', '${m.occupancyRate}%'),
+              _statBox('Ocupación estimada', '${m.occupancyRate}%'),
             ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Ocupación estimada sobre 8 citas diarias y 22 días al mes. Los importes se calculan con precios actuales.',
+            style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 11),
           ),
           if (grow != null || m.projectedRevenue != null) ...[
             const Divider(color: Color(0xFF2C2C2C), height: 24),
@@ -1049,7 +1054,7 @@ class _MonthlySummaryCard extends StatelessWidget {
                 if (m.projectedRevenue != null)
                   Expanded(
                     child: _InsightChip(
-                      label: 'Proyección mes',
+                      label: 'Proyección estimada del mes',
                       value: '\$${m.projectedRevenue!.toStringAsFixed(0)}',
                       color: const Color(0xFF9C27B0),
                     ),
@@ -1057,7 +1062,7 @@ class _MonthlySummaryCard extends StatelessWidget {
                 if (m.soldOutDays > 0)
                   Expanded(
                     child: _InsightChip(
-                      label: 'Días full',
+                      label: 'Días con 8+ citas',
                       value: '${m.soldOutDays}',
                       color: const Color(0xFFD4AF37),
                     ),

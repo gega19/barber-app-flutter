@@ -70,7 +70,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Explora tendencias y promociones',
+                          'Encuentra profesionales y promociones',
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 14,
@@ -126,7 +126,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                       const SizedBox(width: 8),
                                       Flexible(
                                         child: Text(
-                                          'Barberías en Tendencia',
+                                          'Barberías destacadas',
                                           style: const TextStyle(
                                             color: AppColors.textPrimary,
                                             fontSize: 20,
@@ -233,7 +233,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                       const SizedBox(width: 8),
                                       Flexible(
                                         child: Text(
-                                          'Barberos en Tendencia',
+                                          'Barberos destacados',
                                           style: const TextStyle(
                                             color: AppColors.textPrimary,
                                             fontSize: 20,

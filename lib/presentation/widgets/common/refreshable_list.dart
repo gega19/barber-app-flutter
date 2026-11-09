@@ -23,42 +23,20 @@ class RefreshableList<T> extends StatefulWidget {
 }
 
 class _RefreshableListState<T> extends State<RefreshableList<T>> {
-  final ScrollController _scrollController = ScrollController();
   bool _hasTriggeredLoad = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (widget.onLoadMore == null) return;
-
-    final maxScroll = _scrollController.position.maxScrollExtent;
-    final currentScroll = _scrollController.position.pixels;
-    const threshold = 200.0; // Load more when 200px from bottom
-
-    // Trigger load more once when reaching threshold
-    if (maxScroll - currentScroll <= threshold) {
-      if (!_hasTriggeredLoad) {
-        _hasTriggeredLoad = true;
-        widget.onLoadMore!();
-
-        // Reset flag after a short delay to allow loading next page
-        Future.delayed(const Duration(milliseconds: 500), () {
-          if (mounted) {
-            _hasTriggeredLoad = false;
-          }
-        });
-      }
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth == 0 &&
+        widget.onLoadMore != null &&
+        notification.metrics.extentAfter <= 200 &&
+        !_hasTriggeredLoad) {
+      _hasTriggeredLoad = true;
+      widget.onLoadMore!();
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) _hasTriggeredLoad = false;
+      });
     }
+    return false;
   }
 
   @override
@@ -66,13 +44,15 @@ class _RefreshableListState<T> extends State<RefreshableList<T>> {
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       color: AppColors.primaryGold,
-      child: ListView.builder(
-        controller: _scrollController,
-        padding: widget.padding ?? const EdgeInsets.all(16),
-        itemCount: widget.items.length,
-        itemBuilder: (context, index) {
-          return widget.itemBuilder(context, widget.items[index], index);
-        },
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: ListView.builder(
+          padding: widget.padding ?? const EdgeInsets.all(16),
+          itemCount: widget.items.length,
+          itemBuilder: (context, index) {
+            return widget.itemBuilder(context, widget.items[index], index);
+          },
+        ),
       ),
     );
   }

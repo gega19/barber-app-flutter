@@ -35,6 +35,8 @@ import '../../widgets/barber/barber_service_type_card_widget.dart';
 import '../../widgets/barber/barber_promotion_card_widget.dart';
 import '../../widgets/barber/barber_recent_reviews_widget.dart';
 import '../../widgets/barber/barber_portfolio_grid_widget.dart';
+import '../../widgets/barber/barber_work_preview.dart';
+import '../../../core/utils/price_display.dart';
 import '../../widgets/barber/barber_info_tab_widget.dart';
 import '../../widgets/barber/barber_courses_list_widget.dart';
 import '../../../domain/usecases/competition/get_barber_top_positions_usecase.dart';
@@ -237,6 +239,25 @@ class _BarberDetailScreenState extends State<BarberDetailScreen>
     }
   }
 
+  void _startBooking(
+    BuildContext context,
+    BarberEntity barber, {
+    String? serviceId,
+  }) {
+    if (context.read<AuthCubit>().state is! AuthAuthenticated) {
+      GuestLoginPrompt.show(
+        context,
+        message:
+            'Inicia sesión o regístrate para reservar con este especialista.',
+      );
+      return;
+    }
+    final query = serviceId == null
+        ? ''
+        : '?serviceId=${Uri.encodeComponent(serviceId)}';
+    context.push('/booking/${barber.id}$query', extra: barber);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<BarberCubit, BarberState>(
@@ -314,30 +335,53 @@ class _BarberDetailScreenState extends State<BarberDetailScreen>
         return Stack(
           children: [
             Scaffold(
-              floatingActionButton: FloatingActionButton.extended(
-                onPressed: () {
-                  final authState = context.read<AuthCubit>().state;
-                  if (authState is! AuthAuthenticated) {
-                    GuestLoginPrompt.show(
-                      context,
-                      message: 'Inicia sesión o regístrate para agendar una cita con este especialista.',
-                    );
-                    return;
-                  }
-                  context.push('/booking/${barber!.id}', extra: barber);
-                },
-                backgroundColor: AppColors.primaryGold,
-                label: const Text(
-                  'Agendar Cita',
-                  style: TextStyle(color: AppColors.textDark),
-                ),
-                icon: const Icon(
-                  Icons.calendar_today,
-                  color: AppColors.textDark,
+              bottomNavigationBar: SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                  decoration: const BoxDecoration(
+                    color: AppColors.backgroundCard,
+                    border: Border(
+                      top: BorderSide(color: AppColors.borderSubtle),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Tu próximo corte',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              barber.startingPrice == null
+                                  ? 'Elige un servicio'
+                                  : 'Desde ${PriceDisplay.format(barber.startingPrice!, currencySymbol: barber.priceCurrencySymbol)}',
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () => _startBooking(context, barber!),
+                        child: const Text('Ver horarios'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.centerFloat,
               body: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -363,6 +407,18 @@ class _BarberDetailScreenState extends State<BarberDetailScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            BarberWorkPreview(portfolio: _portfolio),
+                            BarberServicesListWidget(
+                              services: _services,
+                              loading: _loadingDetails,
+                              currencySymbol: barber.priceCurrencySymbol,
+                              onServiceSelected: (service) => _startBooking(
+                                context,
+                                barber!,
+                                serviceId: service.id,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
                             BarberLocationCardWidget(
                                   location: barber.location,
                                   latitude: barber.latitude,
@@ -389,10 +445,7 @@ class _BarberDetailScreenState extends State<BarberDetailScreen>
                                   delay: 100.ms,
                                 ),
                             const SizedBox(height: 24),
-                            BarberServicesListWidget(
-                              services: _services,
-                              loading: _loadingDetails,
-                            ),
+
                             if (_serviceType != null) ...[
                               const SizedBox(height: 24),
                               BarberServiceTypeCardWidget(

@@ -9,11 +9,15 @@ import 'barber_service_card_skeleton.dart';
 class BarberServicesListWidget extends StatelessWidget {
   final List<ServiceModel> services;
   final bool loading;
+  final String? currencySymbol;
+  final ValueChanged<ServiceModel>? onServiceSelected;
 
   const BarberServicesListWidget({
     super.key,
     required this.services,
     this.loading = false,
+    this.currencySymbol,
+    this.onServiceSelected,
   });
 
   @override
@@ -46,13 +50,13 @@ class BarberServicesListWidget extends StatelessWidget {
       children: [
         const SizedBox(height: 16),
         const Text(
-          'Servicios',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        )
+              'Servicios',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            )
             .animate()
             .fadeIn(duration: 300.ms)
             .slideX(begin: -0.1, end: 0, duration: 300.ms),
@@ -61,15 +65,28 @@ class BarberServicesListWidget extends StatelessWidget {
           final index = entry.key;
           final service = entry.value;
           return RepaintBoundary(
-            key: ValueKey('service_${service.id}'),
-            child: BarberServiceCardWidget(service: service),
-          )
+                key: ValueKey('service_${service.id}'),
+                child: BarberServiceCardWidget(
+                  service: service,
+                  currencySymbol: currencySymbol,
+                  onTap: onServiceSelected == null
+                      ? null
+                      : () => onServiceSelected!(service),
+                ),
+              )
               .animate()
-              .fadeIn(duration: 300.ms, delay: Duration(milliseconds: index * 50))
-              .slideY(begin: 0.1, end: 0, duration: 300.ms, delay: Duration(milliseconds: index * 50));
+              .fadeIn(
+                duration: 300.ms,
+                delay: Duration(milliseconds: index * 50),
+              )
+              .slideY(
+                begin: 0.1,
+                end: 0,
+                duration: 300.ms,
+                delay: Duration(milliseconds: index * 50),
+              );
         }),
       ],
     );
   }
 }
-

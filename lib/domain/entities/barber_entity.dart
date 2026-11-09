@@ -9,6 +9,8 @@ class BarberEntity extends Equatable {
   final double price;
   final String location;
   final String? image;
+  final String? coverImage;
+  final double? startingPrice;
   final String? avatarSeed;
   final String specialty;
   final String experience;
@@ -22,8 +24,10 @@ class BarberEntity extends Equatable {
   final String? phone;
   final String? country;
   final String? timezone;
+
   /// Moneda de los precios del barbero (ISO 4217, ej. COP).
   final String? priceCurrencyCode;
+
   /// Símbolo para UI (ej. COP$, MX$).
   final String? priceCurrencySymbol;
   final bool isLastWinner;
@@ -39,6 +43,8 @@ class BarberEntity extends Equatable {
     required this.price,
     required this.location,
     this.image,
+    this.coverImage,
+    this.startingPrice,
     this.avatarSeed,
     required this.specialty,
     required this.experience,
@@ -69,6 +75,8 @@ class BarberEntity extends Equatable {
     price,
     location,
     image,
+    coverImage,
+    startingPrice,
     avatarSeed,
     specialty,
     experience,

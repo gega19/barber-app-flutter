@@ -30,8 +30,14 @@ bool isSameDay(DateTime? a, DateTime? b) {
 class BookingScreen extends StatefulWidget {
   final String barberId;
   final BarberEntity? barber;
+  final String? initialServiceId;
 
-  const BookingScreen({super.key, required this.barberId, this.barber});
+  const BookingScreen({
+    super.key,
+    required this.barberId,
+    this.barber,
+    this.initialServiceId,
+  });
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -49,6 +55,8 @@ class _BookingScreenState extends State<BookingScreen> {
   bool _loadingServices = true;
   List<String> _availableSlots = [];
   bool _loadingSlots = false;
+  int _slotsRequestId = 0;
+  String? _slotsError;
   List<PromotionModel> _promotions = [];
   BarberEntity? _selectedBarber;
   bool _isLoadingBarber = true;
@@ -145,9 +153,12 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   Future<void> _loadAvailableSlots() async {
+    final requestId = ++_slotsRequestId;
     setState(() {
       _loadingSlots = true;
-      _selectedTime = null; // Reset selected time when date changes
+      _selectedTime = null;
+      _availableSlots = [];
+      _slotsError = null;
     });
 
     try {
@@ -159,17 +170,18 @@ class _BookingScreenState extends State<BookingScreen> {
         dateStr,
       );
 
-      if (mounted) {
+      if (mounted && requestId == _slotsRequestId) {
         setState(() {
           _availableSlots = slots;
           _loadingSlots = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && requestId == _slotsRequestId) {
         setState(() {
           _availableSlots = [];
           _loadingSlots = false;
+          _slotsError = 'No pudimos cargar los horarios. Revisa tu conexión.';
         });
       }
     }
@@ -184,11 +196,18 @@ class _BookingScreenState extends State<BookingScreen> {
       final services = await sl<ServiceRemoteDataSource>().getBarberServices(
         _selectedBarber!.id,
       );
+      if (!mounted) return;
       setState(() {
         _services = services;
         _loadingServices = false;
+        if (widget.initialServiceId != null &&
+            services.any((service) => service.id == widget.initialServiceId)) {
+          _selectedService = widget.initialServiceId;
+          _currentStep = 1;
+        }
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loadingServices = false;
       });
@@ -238,6 +257,7 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   Future<void> _confirmBooking() async {
+    if (context.read<AppointmentCubit>().state is AppointmentCreating) return;
     if (_selectedTime == null || _selectedPayment == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -264,7 +284,9 @@ class _BookingScreenState extends State<BookingScreen> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('¡Cita reservada con ${_selectedBarber!.name}!'),
+          content: Text(
+            'Reserva creada con ${_selectedBarber!.name}. Pendiente de confirmación.',
+          ),
           backgroundColor: AppColors.success,
         ),
       );
@@ -276,6 +298,11 @@ class _BookingScreenState extends State<BookingScreen> {
     } else {
       final state = appointmentCubit.state;
       if (state is AppointmentError) {
+        if (state.message.contains('no está disponible') ||
+            state.message.contains('ya está reservado')) {
+          setState(() => _currentStep = 1);
+          _loadAvailableSlots();
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(state.message),
@@ -430,6 +457,8 @@ class _BookingScreenState extends State<BookingScreen> {
                                 selectedTime: _selectedTime,
                                 availableSlots: _availableSlots,
                                 loadingSlots: _loadingSlots,
+                                errorMessage: _slotsError,
+                                onRetry: _loadAvailableSlots,
                                 onDateSelected: (date) {
                                   setState(() {
                                     _selectedDate = date;
@@ -486,6 +515,11 @@ class _BookingScreenState extends State<BookingScreen> {
               RepaintBoundary(
                 child: BookingFooterWidget(
                   currentStep: _currentStep,
+                  serviceName: _selectedServiceModel?.name,
+                  totalPrice: _selectedServiceModel == null
+                      ? null
+                      : _totalPrice,
+                  currencySymbol: _selectedBarber?.priceCurrencySymbol,
                   onBack: _currentStep > 0
                       ? () => setState(() => _currentStep--)
                       : null,
