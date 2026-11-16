@@ -77,6 +77,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
     String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   }) async {
     if (isClosed) return false;
     emit(AppointmentCreating());
@@ -90,6 +91,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
       barberPaymentOptionId: barberPaymentOptionId,
       paymentProof: paymentProof,
       notes: notes,
+      referenceImageUrl: referenceImageUrl,
     );
 
     if (isClosed) return false;

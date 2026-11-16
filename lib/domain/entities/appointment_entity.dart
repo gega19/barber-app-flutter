@@ -13,19 +13,23 @@ class AppointmentEntity extends Equatable {
   final String? serviceId;
   final String? serviceName;
   final DateTime date;
+
   /// Día civil en la barbería (YYYY-MM-DD), alineado con backend.
   final String dateYmd;
   final String time;
+
   /// Si no hay [barber], p. ej. vista barbero sin nido anidado.
   final String? barberTimezone;
   final double? price;
   final AppointmentStatus status;
   final String? paymentMethod; // ID del método de pago
-  final String? barberPaymentOptionId; // ID del método de pago propio del barbero
+  final String?
+  barberPaymentOptionId; // ID del método de pago propio del barbero
   final String? paymentMethodName; // Nombre del método de pago
   final String? paymentStatus; // 'PENDING', 'VERIFIED', 'REJECTED'
   final String? paymentProof; // URL del comprobante de pago
   final String? notes;
+  final String? referenceImageUrl;
   final int? rating;
 
   const AppointmentEntity({
@@ -46,6 +50,7 @@ class AppointmentEntity extends Equatable {
     this.paymentStatus,
     this.paymentProof,
     this.notes,
+    this.referenceImageUrl,
     this.rating,
   });
 
@@ -68,6 +73,7 @@ class AppointmentEntity extends Equatable {
     paymentStatus,
     paymentProof,
     notes,
+    referenceImageUrl,
     rating,
   ];
 }

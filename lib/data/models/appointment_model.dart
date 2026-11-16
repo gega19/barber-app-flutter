@@ -30,6 +30,7 @@ class AppointmentModel extends AppointmentEntity {
     super.paymentStatus,
     super.paymentProof,
     super.notes,
+    super.referenceImageUrl,
     super.rating,
   });
 
@@ -48,7 +49,7 @@ class AppointmentModel extends AppointmentEntity {
     AppointmentStatus status = AppointmentStatus.pending;
     final rawStatus = json['status'];
     final statusStr = rawStatus != null
-        ? (rawStatus.toString().toUpperCase().trim())
+        ? (rawStatus.toString().split('.').last.toUpperCase().trim())
         : 'PENDING';
 
     switch (statusStr) {
@@ -58,6 +59,7 @@ class AppointmentModel extends AppointmentEntity {
       case 'CANCELLED':
         status = AppointmentStatus.cancelled;
         break;
+      case 'CONFIRMED':
       case 'UPCOMING':
         status = AppointmentStatus.upcoming;
         break;
@@ -108,6 +110,7 @@ class AppointmentModel extends AppointmentEntity {
       paymentStatus: json['paymentStatus'] as String?,
       paymentProof: json['paymentProof'] as String?,
       notes: json['notes'] as String?,
+      referenceImageUrl: json['referenceImageUrl'] as String?,
       rating: json['rating'] as int?,
     );
   }
@@ -124,13 +127,14 @@ class AppointmentModel extends AppointmentEntity {
       'barberTimezone': barberTimezone,
       'time': time,
       'price': price,
-      'status': status.toString(),
+      'status': status.name.toUpperCase(),
       'paymentMethod': paymentMethod,
       'barberPaymentOptionId': barberPaymentOptionId,
       'paymentMethodName': paymentMethodName,
       'paymentStatus': paymentStatus,
       'paymentProof': paymentProof,
       'notes': notes,
+      'referenceImageUrl': referenceImageUrl,
       'rating': rating,
     };
   }

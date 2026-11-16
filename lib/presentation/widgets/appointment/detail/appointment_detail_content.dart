@@ -11,6 +11,7 @@ import 'appointment_info_section.dart';
 import 'appointment_service_card.dart';
 import 'appointment_contact_card.dart';
 import 'appointment_actions_section.dart';
+import '../../../../core/constants/app_constants.dart';
 
 /// Widget que muestra el contenido principal de los detalles de una cita.
 ///
@@ -102,6 +103,35 @@ class AppointmentDetailContent extends StatelessWidget {
 
                       // Appointment Info Section
                       AppointmentInfoSection(appointment: appointment),
+                      if (appointment.notes?.isNotEmpty == true ||
+                          appointment.referenceImageUrl != null) ...[
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Preferencias para esta visita',
+                          style: _sectionTitleStyle,
+                        ),
+                        const SizedBox(height: 10),
+                        if (appointment.notes?.isNotEmpty == true)
+                          Text(appointment.notes!),
+                        if (appointment.referenceImageUrl != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Image.network(
+                                AppConstants.buildImageUrl(
+                                  appointment.referenceImageUrl,
+                                ),
+                                height: 200,
+                                width: double.infinity,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => const Text(
+                                  'No pudimos cargar la imagen de referencia',
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
 
                       // Service Card
                       if (appointment.serviceId != null)

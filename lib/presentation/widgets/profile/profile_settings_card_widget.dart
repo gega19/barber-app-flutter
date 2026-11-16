@@ -62,6 +62,14 @@ class ProfileSettingsCardWidget extends StatelessWidget {
                             delay: 50.ms,
                           ),
                     if (!isBarber) Divider(color: AppColors.borderGold),
+                    ProfileSettingsRowWidget(
+                      key: const ValueKey('cut_settings'),
+                      icon: Icons.tune_rounded,
+                      title: 'Mis cortes y recordatorios',
+                      subtitle: 'Tus preferencias con cada barbero',
+                      onTap: () => context.push('/cut-settings'),
+                    ),
+                    Divider(color: AppColors.borderGold),
                     // TODO: Descomentar cuando estén listas las pantallas de preferencias y notificaciones
                     // ProfileSettingsRowWidget(
                     //       key: const ValueKey('preferences'),

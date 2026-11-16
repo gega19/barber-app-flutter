@@ -7,6 +7,8 @@ import '../../cubit/auth/auth_cubit.dart';
 import '../../cubit/appointment/appointment_cubit.dart';
 import '../../widgets/barber_queue/barber_queue_widget.dart';
 import '../../widgets/home/home_header.dart';
+import '../../widgets/retention/retention_home_card.dart';
+import 'package:go_router/go_router.dart';
 import '../../widgets/home/home_tabs.dart';
 import '../../widgets/home/home_filters_row.dart';
 import '../../widgets/home/barbers_tab_content.dart';
@@ -183,6 +185,27 @@ class _HomeScreenState extends State<HomeScreen>
               child: HomeHeader(
                 searchController: _searchController,
                 onSearchChanged: _onSearchChanged,
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: BlocBuilder<AuthCubit, AuthState>(
+                builder: (context, state) {
+                  if (state is! AuthAuthenticated)
+                    return const SizedBox.shrink();
+                  if (state.user.isBarber && state.user.barberId != null) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                      child: FilledButton.icon(
+                        onPressed: () => context.push(
+                          '/barber/agenda/${state.user.barberId}',
+                        ),
+                        icon: const Icon(Icons.calendar_month_outlined),
+                        label: const Text('Mi agenda de hoy'),
+                      ),
+                    );
+                  }
+                  return RetentionHomeCard(key: ValueKey(state.user.id));
+                },
               ),
             ),
             SliverToBoxAdapter(

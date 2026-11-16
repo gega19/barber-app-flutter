@@ -18,6 +18,7 @@ abstract class AppointmentRemoteDataSource {
     String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   });
   Future<AppointmentModel> getAppointmentById(String id);
   Future<void> cancelAppointment(String appointmentId);
@@ -149,6 +150,7 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
     String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   }) async {
     try {
       // Formatear fecha como YYYY-MM-DD
@@ -174,6 +176,7 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
           if (paymentProof != null && paymentProof.isNotEmpty)
             'paymentProof': paymentProof,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
+          if (referenceImageUrl != null) 'referenceImageUrl': referenceImageUrl,
         },
       );
 

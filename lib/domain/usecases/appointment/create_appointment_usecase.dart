@@ -17,6 +17,7 @@ class CreateAppointmentUseCase {
     String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   }) async {
     return await repository.createAppointment(
       barberId: barberId,
@@ -27,7 +28,7 @@ class CreateAppointmentUseCase {
       barberPaymentOptionId: barberPaymentOptionId,
       paymentProof: paymentProof,
       notes: notes,
+      referenceImageUrl: referenceImageUrl,
     );
   }
 }
-

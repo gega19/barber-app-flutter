@@ -333,6 +333,12 @@ class NotificationService {
   /// Maneja cuando se toca una notificación
   void _handleNotificationTap(RemoteMessage message) {
     final data = message.data;
+    if (data['type'] == 'next_cut_reminder' && data['barberId'] is String) {
+      appRouter.go(
+        '/booking/${Uri.encodeComponent(data['barberId'] as String)}',
+      );
+      return;
+    }
     _logger.i('🔔 Notification tapped with data: $data');
 
     // Navegar a detalles de cita si viene appointmentId
@@ -364,6 +370,12 @@ class NotificationService {
 
         // Parsear el JSON string a Map
         final data = jsonDecode(payload) as Map<String, dynamic>;
+        if (data['type'] == 'next_cut_reminder' && data['barberId'] is String) {
+          appRouter.go(
+            '/booking/${Uri.encodeComponent(data['barberId'] as String)}',
+          );
+          return;
+        }
 
         // Extraer appointmentId del Map
         if (data.containsKey('appointmentId')) {

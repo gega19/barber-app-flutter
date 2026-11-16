@@ -79,6 +79,7 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
     String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   }) async {
     try {
       final appointment = await remoteDataSource.createAppointment(
@@ -90,6 +91,7 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
         barberPaymentOptionId: barberPaymentOptionId,
         paymentProof: paymentProof,
         notes: notes,
+        referenceImageUrl: referenceImageUrl,
       );
       return Right(appointment);
     } on ServerException catch (e) {

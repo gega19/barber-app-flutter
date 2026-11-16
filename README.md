@@ -171,3 +171,13 @@ Inicio, tarjetas, perfil y reserva usan superficies neutras y el dorado para las
 La API aporta `coverImage` (última foto del portafolio) y `startingPrice` (servicio de menor precio o precio base). Cuando faltan datos, las tarjetas muestran un estado neutro. Elegir un servicio desde el perfil abre la reserva con `?serviceId=...` y lo valida contra los servicios actuales.
 
 `flutter test` comprueba modelos, reservas y adaptación del diseño a pantallas pequeñas y texto ampliado. Los renders de componentes con datos de ejemplo están en `test/goldens/`; no son capturas de cuentas reales.
+
+## Tercera fase: próximas visitas y agenda
+
+- Inicio permite repetir la última visita completada, revisando el servicio, precio y horario actuales.
+- El detalle de una cita futura permite reprogramarla. Si el horario deja de estar disponible, la reserva original se conserva.
+- En Perfil → Configuración → Mis cortes y recordatorios se gestionan las preferencias privadas, foto y frecuencia opcional por barbero. Se pueden añadir barberos mediante búsqueda y editar los ya guardados o visitados. La reserva carga estas preferencias y permite ajustar notas y foto solo para esa visita.
+- Los recordatorios se calculan desde la última visita completada. Aparecen en Inicio y se ocultan mientras exista una próxima reserva con ese barbero; el envío push requiere Firebase y un token de dispositivo válidos.
+- Los barberos acceden a «Mi agenda de hoy» desde Inicio para consultar clientes, horarios libres y gestionar su disponibilidad.
+
+Requiere la migración `20261108170000_retention_and_rescheduling` del backend. `flutter test test/retention/retention_flows_test.dart` comprueba los conflictos de reprogramación y la carga y edición de preferencias.

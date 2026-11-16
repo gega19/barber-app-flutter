@@ -25,7 +25,9 @@ import '../../presentation/screens/competition/competition_screen.dart';
 import '../../presentation/screens/profile/security_settings_screen.dart';
 import '../../presentation/screens/profile/notifications_settings_screen.dart';
 import '../../presentation/screens/profile/preferences_screen.dart';
+import '../../presentation/screens/retention/cut_settings_screen.dart';
 import '../../presentation/screens/booking/booking_screen.dart';
+import '../../presentation/screens/retention/daily_agenda_screen.dart';
 import '../../presentation/screens/appointment/appointment_detail_screen.dart';
 import '../../presentation/screens/force_update/force_update_screen.dart';
 import '../../presentation/screens/splash/splash_screen.dart';
@@ -381,6 +383,11 @@ GoRouter createAppRouter() {
         },
       ),
       GoRoute(
+        path: '/barber/agenda/:barberId',
+        builder: (_, state) =>
+            DailyAgendaScreen(barberId: state.pathParameters['barberId']!),
+      ),
+      GoRoute(
         path: '/booking/:id',
         builder: (context, state) {
           final barberId = state.pathParameters['id']!;
@@ -505,6 +512,10 @@ GoRouter createAppRouter() {
       GoRoute(
         path: '/preferences',
         builder: (context, state) => const PreferencesScreen(),
+      ),
+      GoRoute(
+        path: '/cut-settings',
+        builder: (context, state) => const CutSettingsScreen(),
       ),
       GoRoute(
         path: '/favorites',

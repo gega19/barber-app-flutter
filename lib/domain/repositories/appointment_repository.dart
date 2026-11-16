@@ -26,6 +26,7 @@ abstract class AppointmentRepository {
     String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   });
 
   /// Cancela una cita

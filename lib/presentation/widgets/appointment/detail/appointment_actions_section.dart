@@ -7,6 +7,10 @@ import '../../../../domain/entities/appointment_entity.dart';
 import '../../../../domain/entities/user_entity.dart';
 import '../../../cubit/appointment/appointment_cubit.dart';
 import '../../common/app_button.dart';
+import '../../../screens/retention/reschedule_screen.dart';
+import '../../../../core/utils/appointment_shop_time.dart';
+import '../../../../core/services/analytics_service.dart';
+import '../../../../core/injection/injection.dart';
 
 /// Widget que muestra las acciones disponibles para una cita.
 ///
@@ -25,14 +29,18 @@ class AppointmentActionsSection extends StatelessWidget {
   bool get _isBarber =>
       currentUser != null &&
       currentUser!.barberId != null &&
-      currentUser!.barberId!.isNotEmpty;
+      currentUser!.barberId!.isNotEmpty &&
+      (appointment.barber == null ||
+          appointment.barber!.id == currentUser!.barberId);
 
   bool get _canCancel =>
       appointment.status == AppointmentStatus.pending ||
       appointment.status == AppointmentStatus.upcoming;
 
   bool get _canMarkAttended =>
-      _isBarber && appointment.status == AppointmentStatus.pending;
+      _isBarber &&
+      (appointment.status == AppointmentStatus.pending ||
+          appointment.status == AppointmentStatus.upcoming);
 
   bool get _canRate =>
       !_isBarber &&
@@ -210,6 +218,60 @@ class AppointmentActionsSection extends StatelessWidget {
                   .slideY(begin: 0.1, end: 0, duration: 300.ms, delay: 500.ms),
             ],
 
+            if (appointment.barber != null &&
+                _canCancel &&
+                AppointmentShopTime.utcInstant(
+                  appointment,
+                ).isAfter(DateTime.now().toUtc())) ...[
+              const SizedBox(height: 16),
+              AppButton(
+                text: 'Reprogramar cita',
+                icon: Icons.edit_calendar_outlined,
+                onPressed: isCancelling || isMarkingAttended
+                    ? null
+                    : () async {
+                        final changed = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                RescheduleScreen(appointment: appointment),
+                          ),
+                        );
+                        if (changed == true && context.mounted) {
+                          context.read<AppointmentCubit>().loadAppointment(
+                            appointment.id,
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Nuevo horario guardado. Pendiente de confirmación.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+              ),
+            ],
+            if (!_isBarber && appointment.barber != null) ...[
+              const SizedBox(height: 16),
+              if (!_canCancel)
+                AppButton(
+                  text: 'Reservar otra vez',
+                  icon: Icons.replay_rounded,
+                  onPressed: () {
+                    sl<AnalyticsService>().trackEvent(
+                      eventName: 'rebooking_started',
+                      eventType: 'user_action',
+                      properties: {
+                        'appointmentId': appointment.id,
+                        'barberId': appointment.barber!.id,
+                      },
+                    );
+                    context.push(
+                      '/booking/${appointment.barber!.id}${appointment.serviceId == null ? '' : '?serviceId=${Uri.encodeComponent(appointment.serviceId!)}'}',
+                    );
+                  },
+                ),
+            ],
             // Acción para clientes: Cancelar
             if (!_isBarber && _canCancel) ...[
               const SizedBox(height: 16),

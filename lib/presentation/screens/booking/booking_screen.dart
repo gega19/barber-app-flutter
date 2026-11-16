@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import '../../../data/datasources/remote/retention_remote_datasource.dart';
+import '../../../core/constants/app_constants.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -48,6 +51,10 @@ class _BookingScreenState extends State<BookingScreen> {
   String? _selectedTime;
   String? _selectedPayment;
   String? _selectedService;
+  final _notesController = TextEditingController();
+  String? _referenceImage;
+  String? _preferencesError;
+  bool _preferencesEdited = false;
   String? _paymentProof; // URL del comprobante de pago
   int _currentStep =
       0; // 0 = service, 1 = availability, 2 = payment, 3 = summary
@@ -78,6 +85,32 @@ class _BookingScreenState extends State<BookingScreen> {
     context.read<PaymentMethodCubit>().loadPaymentMethods(
       barberId: widget.barberId,
     );
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadPreferences() async {
+    try {
+      final data = await RetentionRemoteDataSource(
+        sl<Dio>(),
+      ).preferences(widget.barberId);
+      if (!mounted || _preferencesEdited) return;
+      setState(() {
+        _notesController.text = data['notes'] as String? ?? '';
+        _referenceImage = data['referenceImageUrl'] as String?;
+        _preferencesError = null;
+      });
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => _preferencesError =
+              'No pudimos cargar tus preferencias. Puedes escribir notas para esta visita.',
+        );
+    }
   }
 
   Future<void> _initBarber() async {
@@ -131,6 +164,7 @@ class _BookingScreenState extends State<BookingScreen> {
     _loadServices();
     _loadPromotions();
     _loadAvailableSlots();
+    _loadPreferences();
   }
 
   Future<void> _loadPromotions() async {
@@ -206,6 +240,17 @@ class _BookingScreenState extends State<BookingScreen> {
           _currentStep = 1;
         }
       });
+      if (widget.initialServiceId != null &&
+          !services.any((service) => service.id == widget.initialServiceId) &&
+          mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'El servicio anterior ya no está disponible. Elige uno de los servicios actuales.',
+            ),
+          ),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -277,6 +322,8 @@ class _BookingScreenState extends State<BookingScreen> {
       time: _selectedTime!,
       paymentMethod: _selectedPayment!,
       paymentProof: _paymentProof,
+      notes: _notesController.text.trim(),
+      referenceImageUrl: _referenceImage,
     );
 
     if (!mounted) return;
@@ -489,6 +536,58 @@ class _BookingScreenState extends State<BookingScreen> {
                             .animate(key: ValueKey('step_2'))
                             .fadeIn(duration: 300.ms)
                             .slideX(begin: 0.1, end: 0, duration: 300.ms),
+                      if (_currentStep == 3) ...[
+                        const Text(
+                          'Detalles de tu corte',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (_preferencesError != null)
+                          Text(
+                            _preferencesError!,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        TextField(
+                          controller: _notesController,
+                          maxLength: 1000,
+                          minLines: 2,
+                          maxLines: 5,
+                          onChanged: (_) => _preferencesEdited = true,
+                          decoration: const InputDecoration(
+                            labelText: 'Notas para esta visita',
+                            hintText:
+                                'Largo, laterales, acabado u otros detalles',
+                          ),
+                        ),
+                        if (_referenceImage != null) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.network(
+                              AppConstants.buildImageUrl(_referenceImage),
+                              height: 140,
+                              width: double.infinity,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) =>
+                                  const Text('Imagen de referencia guardada'),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _referenceImage = null;
+                              _preferencesEdited = true;
+                            }),
+                            child: const Text(
+                              'No usar esta referencia en la visita',
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
+                      ],
                       if (_currentStep == 3)
                         RepaintBoundary(
                               child: SummaryStep(
