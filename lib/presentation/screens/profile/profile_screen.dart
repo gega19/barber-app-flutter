@@ -16,6 +16,7 @@ import '../../widgets/profile/profile_header_widget.dart';
 import '../../widgets/profile/profile_stats_card_widget.dart';
 import '../../widgets/profile/profile_info_card_widget.dart';
 import '../../widgets/profile/profile_phone_verification_widget.dart';
+import '../../widgets/profile/profile_assistant_card_widget.dart';
 import '../../widgets/profile/profile_barber_management_card_widget.dart';
 import '../../widgets/profile/profile_activity_card_widget.dart';
 import '../../widgets/profile/profile_settings_card_widget.dart';
@@ -474,7 +475,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Container(
                             padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryGold.withValues(alpha: 0.12),
+                              color: AppColors.primaryGold.withValues(
+                                alpha: 0.12,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -574,6 +577,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: ProfileBarberManagementCardWidget(
                           userBarberId: _userBarberId,
                         ),
+                      ),
+                    if (_isBarber && _userBarberId != null)
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    if (_isBarber && _userBarberId != null)
+                      const SliverToBoxAdapter(
+                        child: ProfileAssistantCardWidget(),
                       ),
                     if (_isBarber && _userBarberId != null)
                       const SliverToBoxAdapter(child: SizedBox(height: 24)),

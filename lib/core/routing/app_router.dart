@@ -19,6 +19,7 @@ import '../../presentation/screens/profile/barber_services_screen.dart';
 import '../../presentation/screens/profile/barber_media_screen.dart';
 import '../../presentation/screens/profile/barber_info_screen.dart';
 import '../../presentation/screens/profile/barber_availability_screen.dart';
+import '../../presentation/screens/profile/assistant_screen.dart';
 import '../../presentation/screens/profile/barber_courses_screen.dart';
 import '../../presentation/screens/profile/favorites_screen.dart';
 import '../../presentation/screens/competition/competition_screen.dart';
@@ -454,6 +455,10 @@ GoRouter createAppRouter() {
           value: authCubit,
           child: const BarberMediaScreen(),
         ),
+      ),
+      GoRoute(
+        path: '/assistant',
+        builder: (context, state) => const AssistantScreen(),
       ),
       GoRoute(
         path: '/barber-info',
