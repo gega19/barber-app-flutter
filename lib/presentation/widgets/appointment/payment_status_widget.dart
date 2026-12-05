@@ -34,6 +34,11 @@ class PaymentStatusWidget extends StatelessWidget {
         color = AppColors.error;
         icon = Icons.cancel;
         break;
+      case 'NOT_REQUIRED':
+        label = 'Se paga en la barbería';
+        color = AppColors.textSecondary;
+        icon = Icons.storefront_outlined;
+        break;
       default:
         label = 'Estado Desconocido';
         color = AppColors.textSecondary;
