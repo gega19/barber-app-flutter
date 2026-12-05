@@ -57,6 +57,20 @@ class _AssistantScreenState extends State<AssistantScreen>
     return response.data ?? {};
   }
 
+  Future<bool> _saveGreeting(String text) async {
+    try {
+      await sl<Dio>().put('/api/assistant/greeting', data: {'text': text});
+      setState(() {
+        _notice = '';
+        _assistant = _load();
+      });
+      return true;
+    } catch (_) {
+      setState(() => _notice = 'No se pudo guardar el saludo.');
+      return false;
+    }
+  }
+
   Future<bool> _saveCollection(String mode, int? percent, int holdMinutes) async {
     try {
       await sl<Dio>().put(
@@ -253,13 +267,28 @@ class _AssistantScreenState extends State<AssistantScreen>
                                 label: const Text('Solicitar acceso'),
                               ),
                             ),
-                          if (key == 'bookings' && allowed)
+                          if (key == 'summaries' &&
+                              feature['active'] == true &&
+                              snapshot.requireData['summary'] is Map)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                (snapshot.requireData['summary'] as Map)['text'] as String? ?? '',
+                                style: const TextStyle(color: AppColors.textPrimary),
+                              ),
+                            ),
+                          if (key == 'bookings' && allowed) ...[
                             _CollectionEditor(
                               collection: Map<String, dynamic>.from(
                                 snapshot.requireData['collection'] as Map? ?? {},
                               ),
                               onSave: _saveCollection,
                             ),
+                            _GreetingEditor(
+                              greeting: snapshot.requireData['greeting'] as String? ?? '',
+                              onSave: _saveGreeting,
+                            ),
+                          ],
                           if (feature['chosen'] == true &&
                               feature['needsChannel'] == true)
                             _WhatsappNotice(
@@ -349,6 +378,71 @@ class _CollectionEditorState extends State<_CollectionEditor> {
                 if (!saved && mounted) setState(() => _mode = widget.collection['mode'] as String? ?? 'none');
               },
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GreetingEditor extends StatefulWidget {
+  const _GreetingEditor({required this.greeting, required this.onSave});
+
+  final String greeting;
+  final Future<bool> Function(String text) onSave;
+
+  @override
+  State<_GreetingEditor> createState() => _GreetingEditorState();
+}
+
+class _GreetingEditorState extends State<_GreetingEditor> {
+  late final _text = TextEditingController(text: widget.greeting);
+  bool _saved = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Saludo',
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Es lo primero que lee quien te escribe. Si lo dejas vacío, se usa el saludo de siempre.',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _text,
+            maxLength: 400,
+            maxLines: 3,
+            onChanged: (_) => setState(() => _saved = false),
+            decoration: const InputDecoration(
+              hintText:
+                  'Hola, qué tal. Te ayudo a agendar tu cita. ¿Qué te vas a hacer y para qué día?',
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () async {
+                final saved = await widget.onSave(_text.text);
+                if (saved && mounted) setState(() => _saved = true);
+              },
+              child: const Text('Guardar saludo'),
+            ),
+          ),
+          if (_saved)
+            const Text('Saludo guardado.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         ],
       ),
     );
