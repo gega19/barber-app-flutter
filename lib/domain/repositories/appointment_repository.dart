@@ -8,7 +8,13 @@ abstract class AppointmentRepository {
   Future<Either<Failure, List<AppointmentEntity>>> getAppointments();
 
   /// Obtiene la cola del barbero para una fecha específica
-  Future<Either<Failure, List<AppointmentEntity>>> getBarberQueue(String barberId, {DateTime? date});
+  Future<Either<Failure, List<AppointmentEntity>>> getBarberQueue(
+    String barberId, {
+    DateTime? date,
+  });
+
+  /// Obtiene una cita por ID
+  Future<Either<Failure, AppointmentEntity>> getAppointmentById(String id);
 
   /// Crea una nueva cita
   Future<Either<Failure, AppointmentEntity>> createAppointment({
@@ -17,8 +23,10 @@ abstract class AppointmentRepository {
     required DateTime date,
     required String time,
     required String paymentMethod,
+    String? barberPaymentOptionId,
     String? paymentProof,
     String? notes,
+    String? referenceImageUrl,
   });
 
   /// Cancela una cita
@@ -34,5 +42,3 @@ abstract class AppointmentRepository {
     String? comment,
   });
 }
-
-

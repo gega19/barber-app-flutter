@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:go_router/go_router.dart';
 import 'dart:io';
 import 'dart:math';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/injection/injection.dart';
+import '../../../core/utils/phone_utils.dart';
 import '../../cubit/auth/auth_cubit.dart';
 import '../../../domain/usecases/auth/get_user_stats_usecase.dart';
 import '../../../data/datasources/remote/upload_remote_datasource.dart';
@@ -13,7 +15,10 @@ import 'package:dio/dio.dart';
 import '../../widgets/profile/profile_header_widget.dart';
 import '../../widgets/profile/profile_stats_card_widget.dart';
 import '../../widgets/profile/profile_info_card_widget.dart';
+import '../../widgets/profile/profile_phone_verification_widget.dart';
+import '../../widgets/profile/profile_assistant_card_widget.dart';
 import '../../widgets/profile/profile_barber_management_card_widget.dart';
+import '../../widgets/profile/profile_activity_card_widget.dart';
 import '../../widgets/profile/profile_settings_card_widget.dart';
 import '../../widgets/profile/profile_others_card_widget.dart';
 import '../../widgets/profile/logout_button_widget.dart';
@@ -44,12 +49,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // Actualizar perfil desde el servidor silenciosamente
     final authCubit = context.read<AuthCubit>();
     authCubit.refreshProfile();
-    
+
     // Load data in parallel
-    Future.wait([
-      _loadStats(),
-      _loadUserBarberId(),
-    ]);
+    Future.wait([_loadStats(), _loadUserBarberId()]);
   }
 
   @override
@@ -73,8 +75,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (authCubit == null || !mounted) return;
 
     final currentState = authCubit.state;
-    final userEmail =
-        currentState is AuthAuthenticated ? currentState.user.email : null;
+    final userEmail = currentState is AuthAuthenticated
+        ? currentState.user.email
+        : null;
 
     if (currentState is! AuthAuthenticated || userEmail == null) {
       if (mounted) {
@@ -95,8 +98,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (response.statusCode == 200) {
         final data = response.data['data'] as List;
-        final matchingBarbers =
-            data.where((b) => b['email'] == userEmail).toList();
+        final matchingBarbers = data
+            .where((b) => b['email'] == userEmail)
+            .toList();
 
         if (matchingBarbers.isNotEmpty && mounted) {
           setState(() {
@@ -119,8 +123,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           if (searchResponse.statusCode == 200) {
             final searchData = searchResponse.data['data'] as List;
-            final matchingBarbers =
-                searchData.where((b) => b['email'] == userEmail).toList();
+            final matchingBarbers = searchData
+                .where((b) => b['email'] == userEmail)
+                .toList();
 
             if (matchingBarbers.isNotEmpty && mounted) {
               setState(() {
@@ -235,8 +240,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         authCubit.updateProfile(name: value);
         break;
       case 'phone':
-        authCubit.updateProfile(phone: value);
-        break;
+        {
+          final normalized = normalizePhoneToE164(value);
+          authCubit.updateProfile(
+            phone: normalized.isEmpty ? null : normalized,
+          );
+          break;
+        }
       case 'location':
         authCubit.updateProfile(location: value);
         break;
@@ -387,7 +397,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => DeleteAccountDialog(
         onDelete: (password) async {
-          return await context.read<AuthCubit>().deleteAccount(password: password);
+          return await context.read<AuthCubit>().deleteAccount(
+            password: password,
+          );
         },
       ),
     );
@@ -422,17 +434,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF1A1A1A),
-                Color(0xFF0F0F0F),
-              ],
+              colors: [Color(0xFF1A1A1A), Color(0xFF0F0F0F)],
             ),
           ),
           child: SafeArea(
             child: BlocBuilder<AuthCubit, AuthState>(
               buildWhen: (previous, current) {
                 // Only rebuild when user data actually changes
-                if (previous is AuthAuthenticated && current is AuthAuthenticated) {
+                if (previous is AuthAuthenticated &&
+                    current is AuthAuthenticated) {
                   final prevUser = previous.user;
                   final currUser = current.user;
                   return prevUser.id != currUser.id ||
@@ -441,6 +451,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       prevUser.avatar != currUser.avatar ||
                       prevUser.avatarSeed != currUser.avatarSeed ||
                       prevUser.phone != currUser.phone ||
+                      prevUser.phoneVerified != currUser.phoneVerified ||
                       prevUser.location != currUser.location ||
                       prevUser.country != currUser.country ||
                       prevUser.gender != currUser.gender;
@@ -454,10 +465,71 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     : (state is AuthProfileUpdateError ? state.user : null);
 
                 if (user == null) {
-                  return const Center(
-                    child: Text(
-                      'Usuario no autenticado',
-                      style: TextStyle(color: AppColors.textSecondary),
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(height: 48),
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryGold.withValues(
+                                alpha: 0.12,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.person_outline,
+                              size: 56,
+                              color: AppColors.primaryGold,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'Tu cuenta',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Inicia sesión para ver tu perfil, citas y favoritos.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 15,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: () => context.push('/login'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryGold,
+                                foregroundColor: AppColors.textDark,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: const Text(
+                                'Iniciar sesión o registrarse',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
@@ -481,6 +553,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    // Phone verification status (solo cuando no está verificado)
+                    if (!user.phoneVerified)
+                      SliverToBoxAdapter(
+                        child: ProfilePhoneVerificationWidget(
+                          user: user,
+                          onVerificationComplete: () => setState(() {}),
+                        ),
+                      ),
+                    if (!user.phoneVerified)
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     // Info Card
                     SliverToBoxAdapter(
                       child: ProfileInfoCardWidget(
@@ -498,6 +580,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     if (_isBarber && _userBarberId != null)
                       const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    if (_isBarber && _userBarberId != null)
+                      const SliverToBoxAdapter(
+                        child: ProfileAssistantCardWidget(),
+                      ),
+                    if (_isBarber && _userBarberId != null)
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    // Activity Card
+                    SliverToBoxAdapter(
+                      child: ProfileActivityCardWidget(
+                        userBarberId: _isBarber ? _userBarberId : null,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     // Settings Card
                     SliverToBoxAdapter(
                       child: ProfileSettingsCardWidget(
@@ -507,14 +602,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     // Others Card
-                    SliverToBoxAdapter(
-                      child: const ProfileOthersCardWidget(),
-                    ),
+                    SliverToBoxAdapter(child: const ProfileOthersCardWidget()),
                     const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     // Logout Button
-                    SliverToBoxAdapter(
-                      child: const LogoutButtonWidget(),
-                    ),
+                    SliverToBoxAdapter(child: const LogoutButtonWidget()),
                     const SliverToBoxAdapter(child: SizedBox(height: 24)),
                   ],
                 );

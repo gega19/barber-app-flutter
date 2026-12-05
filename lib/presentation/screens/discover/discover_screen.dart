@@ -25,10 +25,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   void initState() {
     super.initState();
-    // Cargar todos los datos necesarios al iniciar
-    context.read<PromotionCubit>().loadPromotions();
-    context.read<WorkplaceCubit>().loadWorkplaces();
-    context.read<BarberCubit>().loadBarbers();
+    // Data loading handled by MainScreen based on tab visibility
+    // DON'T load here - prevents duplicate loads with IndexedStack
   }
 
   @override
@@ -48,7 +46,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               await Future.wait([
                 context.read<PromotionCubit>().loadPromotions(),
                 context.read<WorkplaceCubit>().loadWorkplaces(),
-                context.read<BarberCubit>().loadBarbers(),
+                context.read<BarberCubit>().loadBarbers(reset: true),
               ]);
             },
             color: AppColors.primaryGold,
@@ -72,7 +70,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Explora tendencias y promociones',
+                          'Encuentra profesionales y promociones',
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 14,
@@ -128,7 +126,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                       const SizedBox(width: 8),
                                       Flexible(
                                         child: Text(
-                                          'Barberías en Tendencia',
+                                          'Barberías destacadas',
                                           style: const TextStyle(
                                             color: AppColors.textPrimary,
                                             fontSize: 20,
@@ -235,7 +233,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                       const SizedBox(width: 8),
                                       Flexible(
                                         child: Text(
-                                          'Barberos en Tendencia',
+                                          'Barberos destacados',
                                           style: const TextStyle(
                                             color: AppColors.textPrimary,
                                             fontSize: 20,

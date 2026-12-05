@@ -8,9 +8,13 @@ import '../../../presentation/cubit/promotion/promotion_cubit.dart';
 import '../../../presentation/cubit/workplace/workplace_cubit.dart';
 import '../../../presentation/cubit/review/review_cubit.dart';
 import '../../../presentation/cubit/payment_method/payment_method_cubit.dart';
+import '../../../presentation/cubit/barber_payment_methods/barber_payment_methods_cubit.dart';
 import '../../../presentation/cubit/barber_availability/barber_availability_cubit.dart';
 import '../../../presentation/cubit/barber_course/barber_course_cubit.dart';
 import '../../../presentation/cubit/map/map_cubit.dart';
+import '../../../presentation/cubit/barber/favorites/favorites_cubit.dart';
+import '../../../presentation/cubit/barber_dashboard/barber_dashboard_cubit.dart';
+import '../../../presentation/cubit/country/country_cubit.dart';
 
 /// Módulo para registrar todos los Cubits
 class CubitsModule {
@@ -22,11 +26,15 @@ class CubitsModule {
         registerUseCase: sl(),
         logoutUseCase: sl(),
         getCurrentUserUseCase: sl(),
+        refreshCurrentUserUseCase: sl(),
         updateProfileUseCase: sl(),
         becomeBarberUseCase: sl(),
         deleteAccountUseCase: sl(),
+        sendPhoneVerificationCodeUseCase: sl(),
+        confirmPhoneVerificationUseCase: sl(),
         fcmTokenRepository: sl(),
         notificationService: sl(),
+        effectiveCountryCodeResolver: sl(),
       )..init(),
     );
 
@@ -34,8 +42,19 @@ class CubitsModule {
     sl.registerFactory(
       () => BarberCubit(
         getBarbersUseCase: sl(),
-        getBestBarbersUseCase: sl(),
+        getBestBarbersWithTotalUseCase: sl(),
         searchBarbersUseCase: sl(),
+        authCubit: sl(),
+        effectiveCountryCodeResolver: sl(),
+      ),
+    );
+    sl.registerFactory(
+      () => CountryCubit(getCountriesUseCase: sl()),
+    );
+    sl.registerLazySingleton(
+      () => FavoritesCubit(
+        getFavoritesUseCase: sl(),
+        toggleFavoriteUseCase: sl(),
       ),
     );
     sl.registerFactory(() => BarberQueueCubit(sl()));
@@ -44,10 +63,19 @@ class CubitsModule {
         getAppointmentsUseCase: sl(),
         createAppointmentUseCase: sl(),
         cancelAppointmentUseCase: sl(),
+        markAsAttendedUseCase: sl(),
+        getAppointmentByIdUseCase: sl(),
       ),
     );
     sl.registerFactory(() => PromotionCubit(getPromotionsUseCase: sl()));
-    sl.registerFactory(() => WorkplaceCubit(getWorkplacesUseCase: sl()));
+    sl.registerFactory(
+      () => WorkplaceCubit(
+        getBestWorkplacesWithTotalUseCase: sl(),
+        searchWorkplacesUseCase: sl(),
+        authCubit: sl(),
+        effectiveCountryCodeResolver: sl(),
+      ),
+    );
     sl.registerFactory(
       () => ReviewCubit(
         getReviewsByBarberUseCase: sl(),
@@ -59,6 +87,9 @@ class CubitsModule {
     );
     sl.registerFactory(
       () => PaymentMethodCubit(getPaymentMethodsUseCase: sl()),
+    );
+    sl.registerFactory(
+      () => BarberPaymentMethodsCubit(paymentMethodRepository: sl()),
     );
     sl.registerFactory(
       () => BarberAvailabilityCubit(
@@ -81,6 +112,25 @@ class CubitsModule {
         getWorkplacesUseCase: sl(),
         getNearbyWorkplacesUseCase: sl(),
         locationService: sl(),
+        authCubit: sl(),
+        effectiveCountryCodeResolver: sl(),
+      ),
+    );
+    // BarberDashboardCubit is Factory (per screen)
+    sl.registerFactory(
+      () => BarberDashboardCubit(
+        getDailySummary: sl(),
+        getMonthlySummary: sl(),
+        getRevenueChart: sl(),
+        getTopServices: sl(),
+        getClientStats: sl(),
+        getPromotionStats: sl(),
+        getProfileViews: sl(),
+        getPeakHours: sl(),
+        getRatingTrend: sl(),
+        getRevenueByPaymentMethod: sl(),
+        getReviewDistribution: sl(),
+        getRevenueByWeekday: sl(),
       ),
     );
   }

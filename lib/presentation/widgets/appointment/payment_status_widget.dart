@@ -34,6 +34,16 @@ class PaymentStatusWidget extends StatelessWidget {
         color = AppColors.error;
         icon = Icons.cancel;
         break;
+      case 'PARTIAL':
+        label = 'Anticipo recibido';
+        color = AppColors.primaryGold;
+        icon = Icons.payments_outlined;
+        break;
+      case 'NOT_REQUIRED':
+        label = 'Se paga en la barbería';
+        color = AppColors.textSecondary;
+        icon = Icons.storefront_outlined;
+        break;
       default:
         label = 'Estado Desconocido';
         color = AppColors.textSecondary;
@@ -79,6 +89,13 @@ class PaymentStatusWidget extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (status == 'PARTIAL' && appointment.balanceDue != null) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        'Saldo ${appointment.balanceDue}',
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      ),
+                    ],
                   ],
                 ),
               ],

@@ -10,6 +10,7 @@ class AppAvatar extends StatelessWidget {
   final String? avatarSeed;
   final double size;
   final Color? borderColor;
+  final bool useGeneratedFallback;
 
   const AppAvatar({
     super.key,
@@ -18,6 +19,7 @@ class AppAvatar extends StatelessWidget {
     this.avatarSeed,
     this.size = 40,
     this.borderColor,
+    this.useGeneratedFallback = true,
   });
 
   @override
@@ -37,7 +39,9 @@ class AppAvatar extends StatelessWidget {
       child: ClipOval(
         child: imageUrl != null && imageUrl!.isNotEmpty
             ? CachedNetworkImage(
-                key: ValueKey('avatar_image_$imageUrl'), // Force rebuild when image changes
+                key: ValueKey(
+                  'avatar_image_$imageUrl',
+                ), // Force rebuild when image changes
                 imageUrl: AppConstants.buildImageUrl(imageUrl!),
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
@@ -59,6 +63,21 @@ class AppAvatar extends StatelessWidget {
   }
 
   Widget _buildDefaultAvatar() {
+    if (!useGeneratedFallback) {
+      return ColoredBox(
+        color: AppColors.surfaceRaised,
+        child: Center(
+          child: Text(
+            name.isEmpty ? '?' : name[0].toUpperCase(),
+            style: TextStyle(
+              color: AppColors.primaryGold,
+              fontSize: size * .35,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+    }
     final seed = avatarSeed ?? name.toLowerCase().replaceAll(' ', '');
     final avatarUrl = _getDefaultAvatarUrl();
     return CachedNetworkImage(
@@ -118,5 +137,3 @@ class AppAvatar extends StatelessWidget {
     );
   }
 }
-
-

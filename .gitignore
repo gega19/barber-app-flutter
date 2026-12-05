@@ -109,3 +109,5 @@ barber-app-flutter/android/app/google-services.json
 barber-app-flutter/ios/Runner/GoogleService-Info.plist
 barber-app-backend/*-firebase-adminsdk-*.json
 
+# FVM Version Cache
+.fvm/

@@ -1,7 +1,7 @@
 name: barber_app
 description: Barber Appointment App - Aplicación móvil para reservas de citas en barbería
 publish_to: "none"
-version: 1.0.0+3
+version: 1.0.9+17
 
 environment:
   sdk: ^3.9.0
@@ -43,9 +43,11 @@ dependencies:
   uuid: ^4.3.3
   logger: ^2.0.2+1
   dartz: ^0.10.1
+  share_plus: ^10.1.3
+  qr_flutter: ^4.1.0
 
   # Biometric Authentication
-  local_auth: ^2.3.0
+  local_auth: ^3.0.0
 
   # Secure Storage
   flutter_secure_storage: ^9.0.0
@@ -57,12 +59,20 @@ dependencies:
   wakelock_plus: ^1.4.0
 
   # Firebase
-  firebase_core: ^3.6.0
-  firebase_messaging: ^15.1.3
+  firebase_core: ^4.4.0
+  firebase_auth: ^6.1.4
+  firebase_messaging: ^16.1.1
   flutter_local_notifications: ^18.0.1
 
   # URL Launcher
   url_launcher: ^6.3.1
+
+  # App Info & Device
+  package_info_plus: ^9.0.0
+  device_info_plus: ^11.2.0
+
+  # SVG Support
+  flutter_svg: ^2.0.10+1
 
   # Maps
   flutter_map: ^7.0.2
@@ -73,6 +83,7 @@ dependencies:
 
   # Permissions
   permission_handler: ^11.3.1
+  timezone: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -86,6 +97,9 @@ dev_dependencies:
   # Launcher Icons
   flutter_launcher_icons: ^0.13.1
 
+  # Native Splash Screen
+  flutter_native_splash: ^2.4.7
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -95,6 +109,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
 
   assets:
     - assets/images/
@@ -135,3 +154,20 @@ flutter_launcher_icons:
   min_sdk_android: 21 # android min sdk min:16, default 21
   adaptive_icon_background: "#FFFFFF" # Color de fondo para Android adaptive icon
   adaptive_icon_foreground: "assets/logo.png" # Imagen para Android adaptive icon
+
+# Flutter Native Splash Configuration
+flutter_native_splash:
+  color: "#121212" # Color de fondo (negro de tu app)
+  image: assets/logo.png # Tu logo centrado
+  android: true
+  ios: true
+  fullscreen: true
+  color_dark: "#121212" # Color para modo oscuro
+  image_dark: assets/logo.png # Logo para modo oscuro
+  android_12:
+    color: "#121212"
+    color_dark: "#121212"
+    image: assets/logo.png
+    image_dark: assets/logo.png
+    icon_background_color: "#121212"
+    icon_background_color_dark: "#121212"

@@ -4,7 +4,6 @@ import '../../../core/constants/app_colors.dart';
 import '../../../domain/entities/barber_entity.dart';
 import '../common/app_card.dart';
 import '../common/app_avatar.dart';
-import '../common/app_badge.dart';
 
 /// Widget reutilizable para mostrar un barbero en tendencia
 class TrendingBarberCard extends StatelessWidget {
@@ -82,12 +81,6 @@ class TrendingBarberCard extends StatelessWidget {
                         color: AppColors.textSecondary,
                         fontSize: 14,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    AppBadge(
-                      text: '+${(barber.rating * 10).toInt()}% esta semana',
-                      type: BadgeType.success,
-                      icon: Icons.trending_up,
                     ),
                   ],
                 ),

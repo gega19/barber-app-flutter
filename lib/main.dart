@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'config/environment.dart';
 import 'core/injection/injection.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/socket_service.dart';
+import 'presentation/utils/timezone_utils.dart';
 import 'presentation/cubit/auth/auth_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Environment to Prod if not already initialized (e.g., via main_dev.dart)
+  if (!Environment.isInitialized) {
+    Environment.init(
+      AppConfig(
+        environment: EnvironmentType.prod,
+        apiBaseUrl: 'https://barber-api.corporacionceg.com',
+        enableAnalytics: true,
+      ),
+    );
+  }
 
   // Configurar orientación vertical
   await SystemChrome.setPreferredOrientations([
@@ -22,18 +34,15 @@ void main() async {
   // Inicializar Firebase
   try {
     await Firebase.initializeApp();
-    // Inicializar servicio de notificaciones
-    await NotificationService().initialize();
+    await NotificationService().initializeWithoutPermissionRequest();
   } catch (e) {
-    print('Error initializing Firebase: $e');
     // Continuar aunque Firebase falle (para desarrollo sin Firebase configurado)
   }
 
   // Inicializar inyección de dependencias
   await init();
 
-  // Inicializar formato de fechas para español
-  await initializeDateFormatting('es_ES', null);
+  await TimezoneUtils.initialize();
 
   // Configurar conexión/desconexión automática de Socket.IO basada en autenticación
   _setupSocketConnection();
@@ -49,9 +58,7 @@ void _setupSocketConnection() {
   authCubit.stream.listen((authState) {
     if (authState is AuthAuthenticated) {
       // Conectar socket cuando el usuario se autentica
-      socketService.connect().catchError((error) {
-        print('⚠️ Error connecting socket after authentication: $error');
-      });
+      socketService.connect().catchError((error) {});
     } else if (authState is AuthInitial || authState is AuthError) {
       // Desconectar socket cuando el usuario se desautentica
       socketService.disconnect();

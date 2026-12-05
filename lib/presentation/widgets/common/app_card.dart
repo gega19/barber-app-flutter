@@ -26,11 +26,8 @@ class AppCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.backgroundCard,
-        borderRadius: borderRadius ?? BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.borderGold,
-          width: 2,
-        ),
+        borderRadius: borderRadius ?? BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderSubtle, width: 1),
       ),
       child: child,
     );
@@ -38,7 +35,7 @@ class AppCard extends StatelessWidget {
     if (onTap != null) {
       return InkWell(
         onTap: onTap,
-        borderRadius: borderRadius ?? BorderRadius.circular(12),
+        borderRadius: borderRadius ?? BorderRadius.circular(20),
         child: card,
       );
     }
@@ -46,5 +43,3 @@ class AppCard extends StatelessWidget {
     return card;
   }
 }
-
-

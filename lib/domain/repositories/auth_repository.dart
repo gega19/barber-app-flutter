@@ -15,6 +15,7 @@ abstract class AuthRepository {
     required String name,
     required String email,
     required String password,
+    String? country,
   });
 
   /// Cierra sesión
@@ -39,24 +40,30 @@ abstract class AuthRepository {
     String? avatarSeed,
   });
 
-        Future<Either<Failure, UserEntity>> becomeBarber({
-      String? specialtyId,
-      required String specialty,
-      required int experienceYears,
-      required String location,
-      double? latitude,
-      double? longitude,
-      String? image,
-      String? workplaceId,
-      String? serviceType,
-    });
-
-  Future<Either<Failure, void>> deleteAccount({
-    required String password,
+  Future<Either<Failure, UserEntity>> becomeBarber({
+    String? specialtyId,
+    required String specialty,
+    required int experienceYears,
+    required String location,
+    double? latitude,
+    double? longitude,
+    String? image,
+    String? workplaceId,
+    String? serviceType,
   });
+
+  Future<Either<Failure, void>> deleteAccount({required String password});
+
+  Future<Either<Failure, bool>> sendPhoneVerificationCode(String phone);
+
+  Future<Either<Failure, UserEntity>> confirmPhoneVerification(
+    String phone,
+    String code,
+  );
 
   /// Verifica si hay una sesión activa
   Future<bool> isAuthenticated();
+
+  /// Cambia la contraseña (cuando se usa código temporal)
+  Future<Either<Failure, void>> changePassword(String newPassword);
 }
-
-

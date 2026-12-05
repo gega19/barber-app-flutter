@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../cubit/barber/barber_cubit.dart';
 import '../../cubit/workplace/workplace_cubit.dart';
@@ -38,8 +39,9 @@ class HomeFiltersRow extends StatelessWidget {
                   builder: (context, state) {
                     if (state is BarberLoaded) {
                       final filtered = applyBarberFilters(state.barbers);
+                      final count = state.totalCount ?? filtered.length;
                       return Text(
-                        '${filtered.length} barberos encontrados',
+                        '$count profesionales',
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -53,8 +55,9 @@ class HomeFiltersRow extends StatelessWidget {
                   builder: (context, state) {
                     if (state is WorkplaceLoaded) {
                       final filtered = applyWorkplaceFilters(state.workplaces);
+                      final count = state.totalCount ?? filtered.length;
                       return Text(
-                        '${filtered.length} barberías encontradas',
+                        '$count barberías',
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -66,7 +69,24 @@ class HomeFiltersRow extends StatelessWidget {
                 ),
         ),
         IconButton(
-          icon: const Icon(Icons.tune, color: AppColors.primaryGold),
+          icon: const Icon(
+            Icons.favorite_border,
+            color: AppColors.textSecondary,
+          ),
+          onPressed: () {
+            context.push('/favorites');
+          },
+          tooltip: 'Mis Favoritos',
+        ),
+        IconButton(
+          icon: const Icon(Icons.emoji_events, color: AppColors.textSecondary),
+          onPressed: () {
+            context.push('/competition');
+          },
+          tooltip: 'Ranking',
+        ),
+        IconButton(
+          icon: const Icon(Icons.tune, color: AppColors.textSecondary),
           onPressed: onFiltersPressed,
           tooltip: 'Filtros',
         ),
