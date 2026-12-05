@@ -26,7 +26,8 @@ class AppointmentEntity extends Equatable {
   final String?
   barberPaymentOptionId; // ID del método de pago propio del barbero
   final String? paymentMethodName; // Nombre del método de pago
-  final String? paymentStatus; // 'PENDING', 'VERIFIED', 'REJECTED'
+  final String? paymentStatus; // 'PENDING', 'VERIFIED', 'REJECTED', 'PARTIAL', 'NOT_REQUIRED'
+  final double? balanceDue;
   final String? paymentProof; // URL del comprobante de pago
   final String? notes;
   final String? referenceImageUrl;
@@ -48,6 +49,7 @@ class AppointmentEntity extends Equatable {
     this.barberPaymentOptionId,
     this.paymentMethodName,
     this.paymentStatus,
+    this.balanceDue,
     this.paymentProof,
     this.notes,
     this.referenceImageUrl,
@@ -71,6 +73,7 @@ class AppointmentEntity extends Equatable {
     barberPaymentOptionId,
     paymentMethodName,
     paymentStatus,
+    balanceDue,
     paymentProof,
     notes,
     referenceImageUrl,

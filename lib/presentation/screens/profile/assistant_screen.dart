@@ -57,6 +57,23 @@ class _AssistantScreenState extends State<AssistantScreen>
     return response.data ?? {};
   }
 
+  Future<bool> _saveCollection(String mode, int? percent, int holdMinutes) async {
+    try {
+      await sl<Dio>().put(
+        '/api/assistant/collection',
+        data: {'mode': mode, 'percent': percent, 'holdMinutes': holdMinutes},
+      );
+      setState(() {
+        _notice = '';
+        _assistant = _load();
+      });
+      return true;
+    } catch (_) {
+      setState(() => _notice = 'No se pudo guardar cómo cobras la reserva.');
+      return false;
+    }
+  }
+
   Future<void> _change(String key, bool enabled) async {
     try {
       await sl<Dio>().put(
@@ -236,6 +253,13 @@ class _AssistantScreenState extends State<AssistantScreen>
                                 label: const Text('Solicitar acceso'),
                               ),
                             ),
+                          if (key == 'bookings' && allowed)
+                            _CollectionEditor(
+                              collection: Map<String, dynamic>.from(
+                                snapshot.requireData['collection'] as Map? ?? {},
+                              ),
+                              onSave: _saveCollection,
+                            ),
                           if (feature['chosen'] == true &&
                               feature['needsChannel'] == true)
                             _WhatsappNotice(
@@ -252,6 +276,80 @@ class _AssistantScreenState extends State<AssistantScreen>
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _CollectionEditor extends StatefulWidget {
+  const _CollectionEditor({required this.collection, required this.onSave});
+
+  final Map<String, dynamic> collection;
+  final Future<bool> Function(String mode, int? percent, int holdMinutes) onSave;
+
+  @override
+  State<_CollectionEditor> createState() => _CollectionEditorState();
+}
+
+class _CollectionEditorState extends State<_CollectionEditor> {
+  late String _mode = widget.collection['mode'] as String? ?? 'none';
+  late final _percent = TextEditingController(
+    text: '${widget.collection['percent'] ?? 30}',
+  );
+
+  @override
+  void dispose() {
+    _percent.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const options = {
+      'none': 'Sin anticipo',
+      'deposit': 'Anticipo',
+      'full': 'Pago total',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Cobro para reservar',
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: options.entries.map((option) {
+              final selected = _mode == option.key;
+              return ChoiceChip(
+                label: Text(option.value),
+                selected: selected,
+                onSelected: (_) async {
+                  final previous = _mode;
+                  setState(() => _mode = option.key);
+                  final percent = int.tryParse(_percent.text);
+                  final hold = widget.collection['holdMinutes'] as int? ?? 15;
+                  final saved = await widget.onSave(option.key, percent, hold);
+                  if (!saved && mounted) setState(() => _mode = previous);
+                },
+              );
+            }).toList(),
+          ),
+          if (_mode == 'deposit')
+            TextField(
+              controller: _percent,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Porcentaje'),
+              onSubmitted: (value) async {
+                final hold = widget.collection['holdMinutes'] as int? ?? 15;
+                final saved = await widget.onSave('deposit', int.tryParse(value), hold);
+                if (!saved && mounted) setState(() => _mode = widget.collection['mode'] as String? ?? 'none');
+              },
+            ),
+        ],
       ),
     );
   }
